@@ -68,9 +68,15 @@ a{color:var(--ink);font-weight:700;text-decoration:underline var(--rec) 3px;text
 <script>
 'use strict';
 
-let instrumentalists = [], singers = [], usualLeads = [], members = [];
+let instrumentalists = [], singers = [], members = [];
 const categories = ['Regular Fellowship','Thanksgiving Fellowship','Christmas Fellowship','No Fellowship','Movie Night','Outdoor Fellowship','CYF Anniversary'];
 const worshipLeads = ['Theo','Akeila','Roumayne'];
+const instrumentPlayers = new Map([
+  ['drums',['Jeanraye','Luis','Roumayne']],
+  ['piano',['Sayel','Eli','Roumayne']],
+  ['guitar',['Oton','Nathaniel','Roumayne','Jazie']],
+  ['bass',['Roumayne','Nathaniel','Aidhen']]
+]);
 const activities = [
   'Emcee','Praise & Worship / Opening Prayer','Icebreaker','Message','Offertory',
   'Thanksgiving Prayer','Announcements','Food','Closing Prayer','Cleanup'
@@ -122,7 +128,6 @@ async function setUpAccount() {
     members = data.map(row=>row.name);
     singers = data.filter(row=>row.singer).map(row=>row.name);
     instrumentalists = data.filter(row=>row.instrumentalist).map(row=>row.name);
-    usualLeads = data.filter(row=>row.usual_lead).map(row=>row.name);
   }
   document.querySelector('#new').hidden = !editor;
   if (user) {
@@ -263,9 +268,12 @@ function showProgram(item, readOnly = false) {
 function option(value, selectedValue, label = value) {
   return `<option value="${escapeHtml(value)}"${value === selectedValue ? ' selected' : ''}>${escapeHtml(label)}</option>`;
 }
-function picker(pool, value, name, usual = []) {
-  const existing = value && !pool.includes(value) ? option(value,value,value+' (existing assignment)') : '';
-  return `<select name="${name}" aria-label="${name}">${option('',value,'Unassigned')}${pool.map(person=>option(person,value,usual.includes(person) ? person+' (usual lead)' : person)).join('')}${existing}</select>`;
+function picker(pool, value, name, keepSaved = true) {
+  const options = keepSaved && value && !pool.includes(value) ? [...pool, value] : pool;
+  return `<select name="${name}" aria-label="${name}">${option('',value,'Unassigned')}${options.map(person=>option(person,value)).join('')}</select>`;
+}
+function instrumentPool(role) {
+  return instrumentPlayers.get(role.trim().toLowerCase());
 }
 function openEditor(item) {
   if (!item.customActivities) {
@@ -297,8 +305,8 @@ function renderEditor() {
     ${cancelled ? '' : field('Theme','theme')+field('Topic / message title','topic')+field('Bible verse reference','verse')+field('Song lineup URL','lineup','url')}</div></section>
     ${cancelled ? '' : rows('flow','Program flow',(entry,index)=>`<select name="flow-${index}" aria-label="Activity ${index+1}">${activityOptions.filter(activity=>activity===entry || !item.flow.includes(activity)).map(activity=>option(activity,entry)).join('')}</select>`) +
       `<section><div class="row">${textInput('custom-activity','','New activity name')}<button type="button" id="add-custom">Add custom activity</button></div><p id="activity-message" role="status"></p></section>`+
-      `<section><h2>Praise &amp; Worship</h2><label>Worship lead${picker(worshipLeads,item.lead,'lead',usualLeads)}</label>
-      ${rows('band','Instrumentalists',([role,person],index)=>textInput('band-role-'+index,role,'Instrument')+picker(instrumentalists,person,'band-person-'+index))}
+      `<section><h2>Praise &amp; Worship</h2><label>Worship lead${picker(worshipLeads,item.lead,'lead',false)}</label>
+      ${rows('band','Instrumentalists',([role,person],index)=>textInput('band-role-'+index,role,'Instrument')+picker(instrumentPool(role) ?? instrumentalists,person,'band-person-'+index,!instrumentPool(role)))}
       ${rows('singers','Singers',(person,index)=>picker(singers,person,'singer-'+index))}</section>`+
       `<section><h2>Assigned duties</h2>${item.duties.map(([role,person],index)=>`<label class="row"><span>${e(role)}</span>${picker(members,person,'duty-person-'+index)}</label>`).join('')}</section>`}
     <div class="actions"><button type="submit" value="draft">Save draft</button><button class="primary" type="submit" value="publish">Publish program</button><button type="button" id="cancel">Cancel</button></div>
@@ -311,7 +319,12 @@ function renderEditor() {
     }
     if (!cancelled) {
       
-      item.band = item.band.map((_,i)=>[fields.get('band-role-'+i).trim(),fields.get('band-person-'+i)]);
+      item.band = item.band.map((_,i)=>{
+        const role = fields.get('band-role-'+i).trim();
+        const person = fields.get('band-person-'+i);
+        const pool = instrumentPool(role);
+        return [role, pool && !pool.includes(person) ? '' : person];
+      });
       item.singers = item.singers.map((_,i)=>fields.get('singer-'+i));
       item.duties = item.duties.map(([role],i)=>[role,fields.get('duty-person-'+i)]);
     }
@@ -331,6 +344,11 @@ function renderEditor() {
   warnDate();
   form.elements.category.onchange = () => { capture(); renderEditor(); };
   form.onchange = event => {
+    if (event.target.name?.startsWith('band-role-')) {
+      capture();
+      renderEditor();
+      return;
+    }
     if (!event.target.name?.startsWith('flow-')) return;
     capture();
     item.flow[Number(event.target.name.slice(5))] = event.target.value;
