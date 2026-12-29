@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CYF Program Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Patrick+Hand&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14171c;--body:#0e1116;--sky:#8fadc4;--screen:#f6f2ec;--sand:#e5dbce;--rec:#e8639b;--muted:#665e56;--display:"Russo One",Impact,sans-serif;--hand:"Patrick Hand","Comic Sans MS",cursive;font:16px Barlow,system-ui,sans-serif;color:var(--ink);color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:0 clamp(.5rem,2.5vw,2rem) 3rem;background:radial-gradient(circle,#ffffff66 1.5px,transparent 2px) 0 0/10px 10px,radial-gradient(ellipse at 15% 0,#eef5fa,transparent 45%),radial-gradient(ellipse at 90% 35%,#dbe8f1,transparent 40%),linear-gradient(160deg,#a9c3d6,var(--sky) 50%,#5f7f9a) fixed}
+.top{max-width:1250px;margin:auto;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:flex-end;padding:2rem .5rem 1.25rem}
+.brand{margin:0;font:400 clamp(2rem,6vw,4rem)/1.05 var(--display);color:white;transform:rotate(-2deg);text-shadow:4px 5px 0 #14171caa}
+#account{background:var(--body);color:white;border-radius:1rem;padding:.75rem}#account p{margin:0}#account p:not(:empty){margin-top:.5rem}#account input{flex:1 1 150px}
+.layout{display:grid;grid-template-columns:285px minmax(0,1fr);gap:14px;max-width:1250px;margin:auto;padding:14px;background:linear-gradient(145deg,#2b3038,var(--body) 30%);border-radius:2rem;box-shadow:inset 0 2px 0 #ffffff33,0 24px 50px #0b142066}
+aside{padding:.75rem;color:white;display:flex;flex-direction:column;gap:1rem}
+main{position:relative;background:var(--screen);border-radius:.9rem;padding:clamp(1rem,4vw,3rem);min-height:75vh;box-shadow:inset 0 0 0 4px #000,inset 0 0 70px #7a624633}
+h1,h2,h3,p{margin-top:0}h1,h2{font-family:var(--display);font-weight:400;line-height:1.1}
+h1{font-size:clamp(1.7rem,4.5vw,3rem);margin-bottom:.75rem;text-shadow:3px 3px 0 var(--sand)}h2{font-size:1.3rem}h3{margin-bottom:.4rem}
+button,input,select{font:inherit;min-width:0;border:2px solid #c9bcab;border-radius:.6rem;padding:.6rem .8rem;background:white;color:var(--ink)}
+button{cursor:pointer;font-weight:700;border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}button:active{transform:translateY(3px);box-shadow:none}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--rec);outline-offset:2px}
+.primary{background:var(--ink);color:white}main .primary{box-shadow:0 3px 0 var(--rec)}.wide{width:100%}
+#new{background:white;color:var(--ink);box-shadow:0 4px 0 #8b929c;order:-1}
+#new::before{content:"";display:inline-block;width:.75rem;height:.75rem;border-radius:50%;background:var(--rec);box-shadow:0 0 10px 2px var(--rec);margin-right:.6rem}
+summary{cursor:pointer;font:1.05rem var(--display);margin-bottom:.8rem}
+label{display:grid;gap:.35rem;font-weight:700;align-content:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:1rem}.actions,.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.row{margin:.6rem 0}.row input,.row select,.row span{flex:1 1 145px}
+.entry{display:block;width:100%;text-align:left;margin-top:.6rem;background:#232830;color:white;border:2px solid #3b424d;box-shadow:none;font-family:var(--display);font-weight:400;font-size:.95rem}
+.entry span{display:block;font:400 .95rem Barlow,sans-serif;color:#b9c6d2;margin-top:.2rem}
+.entry:hover{border-color:var(--sky)}.entry[aria-current=true]{background:var(--screen);color:var(--ink);border-color:var(--rec)}.entry[aria-current=true] span{color:var(--muted)}
+.muted{color:var(--muted)}aside .muted{color:#b9c6d2}
+.badge{display:inline-block;background:var(--ink);color:white;border-radius:.4rem;padding:.25rem .7rem;margin-bottom:1rem;font-weight:600}
+.verse{font:1.5rem/1.3 var(--hand);margin-bottom:.4rem}
+section{margin:2rem 0 0;padding-top:1.25rem;border-top:3px solid var(--ink)}section section{margin-top:1.25rem;border-top:2px dashed #c9bcab}
+ol{list-style:none;padding:0;counter-reset:s}ol li{counter-increment:s;display:flex;gap:.9rem;align-items:center;padding:.45rem 0;border-bottom:1px solid var(--sand);font-weight:600}
+ol li::before{content:counter(s);font-family:var(--display);flex:none;width:2.2rem;height:2.2rem;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:white}
+ul{list-style:none;padding:0}ul li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--sand)}ul li span{text-align:right}
+a{color:var(--ink);font-weight:700;text-decoration:underline var(--rec) 3px;text-underline-offset:4px}
+.actions{margin-top:1.5rem}#account .actions{margin:0}#message{margin-top:1rem;font-weight:700}
+.empty{min-height:55vh;display:grid;place-content:center;text-align:center;padding:2rem;background:linear-gradient(white 0 0) 0 0/40px 4px,linear-gradient(white 0 0) 0 0/4px 40px,linear-gradient(white 0 0) 100% 0/40px 4px,linear-gradient(white 0 0) 100% 0/4px 40px,linear-gradient(white 0 0) 0 100%/40px 4px,linear-gradient(white 0 0) 0 100%/4px 40px,linear-gradient(white 0 0) 100% 100%/40px 4px,linear-gradient(white 0 0) 100% 100%/4px 40px,radial-gradient(ellipse,#d8c9b6,#8f8172);background-repeat:no-repeat;border-radius:.5rem}
+.empty p{font:1.5rem var(--hand);margin:0}
+.months{display:flex;gap:.4rem;margin-top:.35rem}.months input{flex:1;width:0}.months button{padding:.4rem .75rem}#date-warning{margin:.4rem 0 0;font-weight:700;color:#a3245c}
+@media(max-width:700px){.layout{display:flex;flex-direction:column;border-radius:1.25rem;padding:8px}main{min-height:0}.empty{min-height:18rem}}
+@media print{:root{font-size:13px}body{background:white;padding:0}.top,aside,.actions,#message{display:none!important}.layout{display:block;background:none;box-shadow:none;padding:0}main{background:white;box-shadow:none;padding:0;min-height:0}h2,li{break-after:avoid;break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1 class="brand">CYF Program Planner</h1>
+<div id="account"></div>
+</header>
+<div class="layout">
+<aside id="sidebar">
+<details id="schedule" open>
+<summary>Fellowship schedule</summary>
+<label for="month">Browse by month</label>
+<div class="months"><button type="button" id="prev" aria-label="Previous month">‹</button><input id="month" type="month"><button type="button" id="next" aria-label="Next month">›</button></div>
+<nav id="entries" aria-label="Programs for selected month"></nav>
+</details>
+<button id="new" class="primary wide">New program</button>
+</aside>
+<main id="main"></main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+'use strict';
+
+let instrumentalists = [], singers = [], usualLeads = [], members = [];
+const categories = ['Regular Fellowship','Thanksgiving Fellowship','Christmas Fellowship','No Fellowship','Movie Night','Outdoor Fellowship','CYF Anniversary'];
+const worshipLeads = ['Theo','Akeila','Roumayne'];
+const activities = [
+  'Emcee','Praise & Worship / Opening Prayer','Icebreaker','Message','Offertory',
+  'Thanksgiving Prayer','Announcements','Food','Closing Prayer','Cleanup'
+];
+const currentTeam = {
+  lead:'Roumayne', singers:['Akeila','Theo','Aidhen','Seth','Rhyza'],
+  band:[['Drums','Jeanraye'],['Piano','Sayel'],['Guitar','Nathaniel'],['Bass','Roumayne']],
+  duties:[['Emcee','Akeila'],['Praise & Worship / Opening Prayer','Roumayne'],['Icebreaker','Roumayne'],['Offertory','Jeanraye'],['Thanksgiving Prayer','Pastor Gil'],['Announcements','Theo'],['Food','K. Aljohn'],['Closing Prayer','Seth'],['Cleanup','Jazie']]
+};
+const main = document.querySelector('#main');
+const month = document.querySelector('#month');
+const account = document.querySelector('#account');
+const config = window.CYF_CONFIG;
+const client = config?.url && config.publishableKey && window.supabase
+  ? window.supabase.createClient(config.url, config.publishableKey) : null;
+let programs = [];
+let editor = false;
+let requestId = 0;
+
+function decodeProgram(row) {
+  return {...row.details, id:row.id, date:row.program_date, published:row.published};
+}
+
+async function loadMonth() {
+  const request = ++requestId;
+  const start = month.value;
+  programs = [];
+  renderSchedule();
+  if (!/^\d{4}-\d{2}$/.test(start)) return;
+  const [year, number] = start.split('-').map(Number);
+  const end = localDate(new Date(year, number, 1));
+  const entries = document.querySelector('#entries');
+  entries.textContent = 'Loading programs…';
+  const {data,error} = await client.from('cyf_programs').select('*')
+    .gte('program_date',start+'-01').lt('program_date',end).order('program_date').order('id');
+  if (request !== requestId) return;
+  if (error) { entries.textContent = error.message; return; }
+  programs = data.map(decodeProgram);
+  renderSchedule();
+}
+
+async function setUpAccount() {
+  const {data:{user}} = await client.auth.getUser();
+  const membership = user ? await client.from('cyf_editors').select('user_id').eq('user_id',user.id).maybeSingle() : null;
+  editor = Boolean(membership?.data);
+  if (editor) {
+    const {data,error} = await client.from('cyf_members').select('*').order('name');
+    if (error) throw error;
+    members = data.map(row=>row.name);
+    singers = data.filter(row=>row.singer).map(row=>row.name);
+    instrumentalists = data.filter(row=>row.instrumentalist).map(row=>row.name);
+    usualLeads = data.filter(row=>row.usual_lead).map(row=>row.name);
+  }
+  document.querySelector('#new').hidden = !editor;
+  if (user) {
+    account.innerHTML = '<div class="actions"><span></span><button>Sign out</button></div><p role="status"></p>';
+    account.querySelector('span').textContent = editor ? user.email : user.email + ' · No editor access';
+    account.querySelector('button').onclick = async () => {
+      if (!canLeaveEditor()) return;
+      const {error} = await client.auth.signOut();
+      if (error) account.querySelector('p').textContent = error.message;
+      else location.reload();
+    };
+  } else {
+    account.innerHTML = '<form class="actions"><input type="email" name="email" aria-label="Email" placeholder="Editor email" required><input type="password" name="password" aria-label="Password" placeholder="Password" required><button>Sign in</button></form><p role="status"></p>';
+    const form = account.querySelector('form');
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const fields = new FormData(form);
+      const button = form.querySelector('button');
+      button.disabled = true;
+      const {error} = await client.auth.signInWithPassword({email:fields.get('email'),password:fields.get('password')});
+      if (error) { account.querySelector('p').textContent = error.message; button.disabled = false; }
+      else location.reload();
+    };
+  }
+}
+
+let selected = null;
+let draft = null;
+let dirty = false;
+
+function localDate(date) {
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+function friday() {
+  const today = new Date();
+  today.setDate(today.getDate() + (5 - today.getDay() + 7) % 7);
+  return localDate(today);
+}
+async function nextFreeFriday() {
+  const day = new Date(friday()+'T12:00:00');
+  const {data} = await client.from('cyf_programs').select('program_date').gte('program_date',localDate(day));
+  const taken = new Set((data || []).map(row=>row.program_date));
+  while (taken.has(localDate(day))) day.setDate(day.getDate()+7);
+  return localDate(day);
+}
+async function sameDateCount(date, id) {
+  const {data,error} = await client.from('cyf_programs').select('id').eq('program_date',date).neq('id',id);
+  if (error) throw error;
+  return data.length;
+}
+function shiftMonth(step) {
+  const [year, number] = (month.value || localDate(new Date()).slice(0,7)).split('-').map(Number);
+  month.value = localDate(new Date(year, number-1+step, 1)).slice(0,7);
+  loadMonth();
+}
+async function openUpcoming() {
+  let query = client.from('cyf_programs').select('*').gte('program_date',localDate(new Date())).order('program_date').order('id');
+  if (!editor) query = query.eq('published',true);
+  const {data} = await query;
+  const next = (data || []).map(decodeProgram).find(item=>item.category !== 'No Fellowship');
+  if (selected || draft) return;
+  if (next) month.value = next.date.slice(0,7);
+  await loadMonth();
+  if (next && !selected && !draft) showProgram(next, !editor);
+}
+function displayDate(value) {
+  return value ? new Date(value+'T12:00:00').toLocaleDateString('en-PH',{dateStyle:'full'}) : 'Date pending';
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+}
+function safeLink(value) {
+  try { const url = new URL(value); return ['https:','http:'].includes(url.protocol) ? url.href : ''; }
+  catch { return ''; }
+}
+function freshProgram(source) {
+  const defaults = {
+    ...structuredClone(currentTeam),
+    flow:[...activities]
+  };
+  return {...structuredClone(source || defaults), id: Date.now()+'-'+Math.random().toString(36).slice(2),
+    date:friday(), category:source?.category || categories[0], theme:'', topic:'', verse:'', lineup:'', published:false};
+}
+function renderSchedule() {
+  const matches = programs.filter(item => item.date.startsWith(month.value)).sort((a,b) => a.date.localeCompare(b.date));
+  document.querySelector('#entries').innerHTML = matches.map(item => {
+    const date = escapeHtml(displayDate(item.date));
+    return `<button class="entry" data-id="${escapeHtml(item.id)}" aria-current="${selected?.id === item.id}">${item.category === 'No Fellowship' ? '<s>'+date+'</s>' : date}<span>${escapeHtml(item.category)}${item.published ? '' : ' · Draft'}</span></button>`;
+  }).join('') || '<p class="muted">No saved entries for this month.</p>';
+}
+function canLeaveEditor() {
+  return !dirty || confirm('Discard your unsaved changes?');
+}
+function showProgram(item, readOnly = false) {
+  draft = null;
+  dirty = false;
+  selected = item;
+  renderSchedule();
+  if (!item) {
+    main.innerHTML = '<div class="empty"><h1>Fellowship programs</h1><p>Choose a date from the schedule.</p></div>';
+    return;
+  }
+  const e = escapeHtml;
+  const cancelled = item.category === 'No Fellowship';
+  const date = e(displayDate(item.date));
+  const lineup = safeLink(item.lineup);
+  const list = rows => rows.map(([role,name])=>`<li><strong>${e(role)}</strong><span>${e(name || 'Unassigned')}</span></li>`).join('');
+  main.innerHTML = `
+    <span class="badge">${e(item.category)}${item.published ? '' : ' · Draft'}</span>
+    <h1>${cancelled ? '<s>'+date+'</s>' : date}</h1>
+    ${cancelled ? '<p>No fellowship is scheduled for this date.</p>' : `
+      ${item.theme ? '<p><strong>Theme</strong> · '+e(item.theme)+'</p>' : ''}
+      ${item.topic || item.verse ? '<p class="verse">'+[item.topic,item.verse].filter(Boolean).map(e).join(' — ')+'</p>' : ''}
+      <section><h2>Program flow</h2><ol>${item.flow.filter(Boolean).map(step=>'<li>'+e(step)+'</li>').join('')}</ol></section>
+      <section><h2>Praise &amp; Worship</h2><p><strong>Worship lead</strong> · ${e(item.lead || 'Unassigned')}</p>
+      ${lineup ? '<p><a href="'+e(lineup)+'" target="_blank" rel="noopener noreferrer">View Song Lineup ↗</a></p>' : ''}
+      <div class="grid"><div><h3>Instrumentalists</h3><ul>${list(item.band)}</ul></div>
+      <div><h3>Singers</h3><ul>${item.singers.filter(Boolean).map(name=>'<li>'+e(name)+'</li>').join('')}</ul></div></div></section>
+      <section><h2>Assigned duties</h2><ul>${list(item.duties)}</ul></section>`}
+    ${readOnly ? (item.published ? '<div class="actions"><button id="print">Print or save as PDF</button></div>' : '') : '<div class="actions"><button id="edit">Edit program</button><button id="duplicate">Duplicate as draft</button>'+(item.published ? '<button id="print">Print or save as PDF</button><button id="share">Copy program link</button>' : '')+'</div><p id="message" role="status"></p>'}`;
+  if (item.published) document.querySelector('#print').onclick = () => print();
+  if (readOnly) return;
+  document.querySelector('#edit').onclick = () => openEditor(structuredClone(item));
+  document.querySelector('#duplicate').onclick = async () => openEditor({...freshProgram(item), date:await nextFreeFriday()});
+  if (item.published) {
+    document.querySelector('#print').onclick = () => print();
+    document.querySelector('#share').onclick = async () => {
+      const message = document.querySelector('#message');
+      const url = new URL(location.href);
+      url.hash = '';
+      url.search = '';
+      url.searchParams.set('program', item.id);
+      try { await navigator.clipboard.writeText(url.href); message.textContent = 'Program link copied.'; }
+      catch { message.textContent = 'Copy this program link: '+url.href; }
+    };
+  }
+}
+function option(value, selectedValue, label = value) {
+  return `<option value="${escapeHtml(value)}"${value === selectedValue ? ' selected' : ''}>${escapeHtml(label)}</option>`;
+}
+function picker(pool, value, name, usual = []) {
+  const existing = value && !pool.includes(value) ? option(value,value,value+' (existing assignment)') : '';
+  return `<select name="${name}" aria-label="${name}">${option('',value,'Unassigned')}${pool.map(person=>option(person,value,usual.includes(person) ? person+' (usual lead)' : person)).join('')}${existing}</select>`;
+}
+function openEditor(item) {
+  if (!item.customActivities) {
+    // Preserve duty-only entries when an older program is first edited.
+    item.flow = [...new Set([...item.flow, ...item.duties.map(([role])=>role)].filter(Boolean))];
+    item.customActivities = item.flow.filter(activity=>!activities.includes(activity));
+  }
+  if (!worshipLeads.includes(item.lead)) item.lead = '';
+  syncDuties(item);
+  draft = item;
+  dirty = !programs.some(saved=>saved.id === item.id);
+  renderEditor();
+}
+function syncDuties(item) {
+  const assignments = new Map(item.duties);
+  item.duties = item.flow.map(activity=>[activity, assignments.get(activity) ?? '']);
+}
+function renderEditor() {
+  const item = draft;
+  const e = escapeHtml;
+  const cancelled = item.category === 'No Fellowship';
+  const field = (label,name,type='text') => `<label>${label}<input name="${name}" type="${type}" value="${e(item[name])}" ${name === 'date' ? 'required' : ''}></label>`;
+  const activityOptions = [...activities, ...item.customActivities];
+  const rows = (key,label,content) => `<section><h2>${label}</h2>${item[key].map((entry,index)=>`<div class="row">${content(entry,index)}${key==='flow' ? `<button type="button" data-action="up" data-key="${key}" data-index="${index}" aria-label="Move activity up" ${index===0?'disabled':''}>↑</button><button type="button" data-action="down" data-key="${key}" data-index="${index}" aria-label="Move activity down" ${index===item[key].length-1?'disabled':''}>↓</button>` : ''}<button type="button" data-action="remove" data-key="${key}" data-index="${index}">Remove</button></div>`).join('')}<button type="button" data-action="add" data-key="${key}" ${key==='flow' && activityOptions.every(activity=>item.flow.includes(activity)) ? 'disabled' : ''}>Add ${({flow:'activity',singers:'singer',band:'instrumentalist'})[key]}</button></section>`;
+  const textInput = (name,value,label) => `<input name="${name}" value="${e(value)}" aria-label="${label}" placeholder="${label}">`;
+  main.innerHTML = `<h1>Program editor</h1><form id="editor">
+    <section><h2>Gathering details</h2><div class="grid"><div>${field('Date','date','date')}<p id="date-warning" role="status"></p></div>
+    <label>Activity category<select name="category">${categories.map(value=>option(value,item.category)).join('')}</select></label>
+    ${cancelled ? '' : field('Theme','theme')+field('Topic / message title','topic')+field('Bible verse reference','verse')+field('Song lineup URL','lineup','url')}</div></section>
+    ${cancelled ? '' : rows('flow','Program flow',(entry,index)=>`<select name="flow-${index}" aria-label="Activity ${index+1}">${activityOptions.filter(activity=>activity===entry || !item.flow.includes(activity)).map(activity=>option(activity,entry)).join('')}</select>`) +
+      `<section><div class="row">${textInput('custom-activity','','New activity name')}<button type="button" id="add-custom">Add custom activity</button></div><p id="activity-message" role="status"></p></section>`+
+      `<section><h2>Praise &amp; Worship</h2><label>Worship lead${picker(worshipLeads,item.lead,'lead',usualLeads)}</label>
+      ${rows('band','Instrumentalists',([role,person],index)=>textInput('band-role-'+index,role,'Instrument')+picker(instrumentalists,person,'band-person-'+index))}
+      ${rows('singers','Singers',(person,index)=>picker(singers,person,'singer-'+index))}</section>`+
+      `<section><h2>Assigned duties</h2>${item.duties.map(([role,person],index)=>`<label class="row"><span>${e(role)}</span>${picker(members,person,'duty-person-'+index)}</label>`).join('')}</section>`}
+    <div class="actions"><button type="submit" value="draft">Save draft</button><button class="primary" type="submit" value="publish">Publish program</button><button type="button" id="cancel">Cancel</button></div>
+    <p id="message" role="status"></p></form>`;
+  const form = document.querySelector('#editor');
+  function capture() {
+    const fields = new FormData(form);
+    for (const name of ['date','category','theme','topic','verse','lineup','lead']) {
+      if (fields.has(name)) item[name] = String(fields.get(name)).trim();
+    }
+    if (!cancelled) {
+      
+      item.band = item.band.map((_,i)=>[fields.get('band-role-'+i).trim(),fields.get('band-person-'+i)]);
+      item.singers = item.singers.map((_,i)=>fields.get('singer-'+i));
+      item.duties = item.duties.map(([role],i)=>[role,fields.get('duty-person-'+i)]);
+    }
+  }
+  form.oninput = () => { dirty = true; };
+  const warnDate = async () => {
+    const date = form.elements.date.value;
+    const warning = form.querySelector('#date-warning');
+    warning.textContent = '';
+    if (!date) return;
+    try {
+      const count = await sameDateCount(date, item.id);
+      if (count && form.elements.date.value === date) warning.textContent = 'Another program is already on this date.';
+    } catch { warning.textContent = 'Could not check this date.'; }
+  };
+  form.elements.date.addEventListener('change', event => { event.stopPropagation(); warnDate(); });
+  warnDate();
+  form.elements.category.onchange = () => { capture(); renderEditor(); };
+  form.onchange = event => {
+    if (!event.target.name?.startsWith('flow-')) return;
+    capture();
+    item.flow[Number(event.target.name.slice(5))] = event.target.value;
+    syncDuties(item);
+    renderEditor();
+  };
+  if (!cancelled) document.querySelector('#add-custom').onclick = () => {
+    const activity = form.elements['custom-activity'].value.trim();
+    const message = document.querySelector('#activity-message');
+    if (!activity || activityOptions.some(option=>option.toLowerCase()===activity.toLowerCase())) {
+      message.textContent = activity ? 'That activity is already in the dropdown.' : 'Enter an activity name.';
+      return;
+    }
+    capture();
+    item.customActivities.push(activity);
+    item.flow.push(activity);
+    syncDuties(item);
+    dirty = true;
+    renderEditor();
+  };
+  form.onclick = event => {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+    capture();
+    const {action,key,index} = button.dataset;
+    const values = item[key];
+    const i = Number(index);
+    if (action === 'add') {
+      if (key === 'flow') {
+        const activity = activityOptions.find(option=>!values.includes(option));
+        if (!activity) return;
+        values.push(activity);
+      } else values.push(key === 'band' ? ['',''] : '');
+    }
+    if (action === 'remove') values.splice(i,1);
+    if (action === 'up' || action === 'down') {
+      const destination = i + (action === 'up' ? -1 : 1);
+      [values[i],values[destination]] = [values[destination],values[i]];
+    }
+    if (key === 'flow') syncDuties(item);
+    dirty = true;
+    renderEditor();
+  };
+  document.querySelector('#cancel').onclick = () => { if (canLeaveEditor()) showProgram(selected); };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    capture();
+    const message = document.querySelector('#message');
+
+    if (!cancelled && item.lineup && !safeLink(item.lineup)) {
+      message.textContent = 'Enter an HTTP or HTTPS URL for the song lineup.';
+      return;
+    }
+    const {id, date, ...details} = item;
+    delete details.published;
+    const saved = {...item, published:event.submitter?.value === 'publish'};
+    const buttons = [...form.querySelectorAll('button[type="submit"]')];
+    buttons.forEach(button=>button.disabled = true);
+    let proceed = false;
+    try {
+      proceed = !(await sameDateCount(date, id)) || confirm('Another program is already on this date. Save anyway?');
+    } catch (error) { message.textContent = error.message; }
+    if (!proceed) { buttons.forEach(button=>button.disabled = false); return; }
+    const {error} = await client.from('cyf_programs').upsert({
+      id, program_date:date, published:saved.published, details
+    });
+    if (error) { message.textContent = error.message; buttons.forEach(button=>button.disabled = false); return; }
+    month.value = date.slice(0,7);
+    showProgram(saved);
+    await loadMonth();
+    if (selected?.id !== id || draft) return;
+    document.querySelector('#message').textContent = saved.published ? 'Program published.' : 'Draft saved.';
+  };
+}
+month.value = localDate(new Date()).slice(0,7);
+month.onchange = loadMonth;
+document.querySelector('#prev').onclick = () => shiftMonth(-1);
+document.querySelector('#next').onclick = () => shiftMonth(1);
+document.querySelector('#new').hidden = true;
+document.querySelector('#entries').onclick = event => {
+  const button = event.target.closest('[data-id]');
+  if (button && canLeaveEditor()) showProgram(programs.find(item=>item.id === button.dataset.id), !editor);
+};
+document.querySelector('#new').onclick = async () => { if (editor && canLeaveEditor()) openEditor({...freshProgram(), date:await nextFreeFriday()}); };
+
+async function start() {
+  if (!client) {
+    main.textContent = 'Configure the Supabase project URL and publishable key in config.js before opening the planner.';
+    return;
+  }
+  const sharedId = new URLSearchParams(location.search).get('program');
+  if (sharedId) {
+    document.querySelector('#sidebar').hidden = true;
+    document.querySelector('.layout').style.display = 'block';
+    const {data,error} = await client.from('cyf_programs').select('*')
+      .eq('id',sharedId).eq('published',true).maybeSingle();
+    if (data) showProgram(decodeProgram(data), true);
+    else main.textContent = error ? 'Could not load this program.' : 'This program is unavailable or has not been published.';
+    return;
+  }
+  await setUpAccount();
+  showProgram(null);
+  await openUpcoming();
+}
+start().catch(error=>{ main.textContent = error.message; });
+</script>
+</body>
+</html>
