@@ -1,19 +1,50 @@
 # CYF Program Planner
 
-This frontend uses Supabase Auth and PostgreSQL for shared program history.
+Plan CYF fellowship programs, assign volunteers, and share published schedules. The interface draws on the Youth Camp 2026 **#SEEN** theme, *Fully Known, Created for Good* (Ephesians 2:10).
 
-1. Create a Supabase project. In its SQL Editor, run the contents of `schema.sql` once to create the tables, seed the 18-person roster, and install the access rules.
-2. In Authentication → Users, create each editor's email/password account. Add each user's UUID to the editor list from the SQL Editor:
+The planner runs as a static website and uses Supabase Auth and PostgreSQL for editor access and shared program history.
+
+## Using the planner
+
+- Browse past and upcoming programs by month. New programs and duplicates start on the next available Friday. The editor warns you if the selected date already has a program.
+- Choose activities from the **Program flow** dropdowns or add a custom activity. **Assigned duties** follows the activities and order of the flow. Use the duty dropdowns to choose who is assigned.
+- Choose **Theo, Akeila, or Roumayne** as worship lead. Singers and instrumentalists have separate roster lists.
+- Use **Save draft** to keep a program private to editors. Use **Publish program** and **Copy program link** to share a read-only page. Published programs are publicly readable. Linked song lineups follow their own Google Docs sharing permissions.
+
+## Set up Supabase
+
+If your project is already configured, keep your existing `config.js` and skip to **Run locally** or **Deploy to GitHub Pages**. Reusing the same Supabase project keeps your saved programs available.
+
+1. Create a Supabase project. In **SQL Editor**, run the full contents of `schema.sql` once to create the tables, seed the roster, and install access policies.
+2. In **Authentication → Users**, create an account for each editor. Copy each user's UID and add it to `cyf_editors` in **Table Editor**, or run this SQL with that UID.
 
    ```sql
    insert into public.cyf_editors (user_id)
    values ('PASTE-USER-UUID-HERE');
    ```
 
-3. In `config.js`, set the project URL and the browser-safe publishable key. Keep private and service-role keys out of this file.
-4. Serve this folder over HTTP (for example, run `python -m http.server 8000` in this folder and open `http://localhost:8000`). To share links across devices, host the folder on a static web host.
-5. Sign in, create a program, and save a draft. Open the site in a private browser window and verify the draft stays hidden. Publish the program, copy its link, and verify that the link opens a read-only view. Refresh and browse back to its month to check that the saved program persists.
+3. Enter the project URL and browser-safe publishable key in `config.js`. Keep database passwords, secret keys, and service-role keys out of the repository.
 
-Published programs are readable by anyone with access to the site. Drafts and the roster are visible only to designated editors. The song lineup link opens Google Docs, where the document's own sharing permissions still apply.
+   ```js
+   window.CYF_CONFIG = {
+     url: 'https://YOUR-PROJECT-REF.supabase.co',
+     publishableKey: 'YOUR-PUBLISHABLE-KEY'
+   };
+   ```
 
-Past entries created in the original browser-only prototype are not imported automatically. The latest supplied assignments seed new drafts. Pastor Gil and K. Aljohn are retained as existing assignments in the template and are outside the 18-member roster.
+## Run locally
+
+Open a terminal in the folder containing `index.html` and run:
+
+```bash
+python -m http.server 8000
+```
+
+Open [localhost:8000](http://localhost:8000) and sign in with the editor account you created in Supabase.
+
+## Deploy to GitHub Pages
+
+1. Commit and push the redesigned `index.html`, configured `config.js`, `schema.sql`, and this README to the repository root.
+2. In GitHub, open **Settings → Pages**. Choose **Deploy from a branch**, select **main** and **/ (root)**, then click **Save**. On GitHub Free, this requires a public repository.
+3. Open the deployed URL shown under **Settings → Pages**. Use that deployed site when copying links for other people.
+4. Sign in, save a draft, refresh, and reopen it under its scheduled month. Once a program is ready to share, publish it and verify its link in a private browser window.
